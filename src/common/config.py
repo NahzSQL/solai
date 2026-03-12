@@ -15,8 +15,9 @@ class Settings(BaseSettings):
     # ── LLM ──
     anthropic_api_key: str = ""
     openai_api_key: str = ""
-    llm_model: str = "claude-sonnet-4-20250514"
-    llm_model_cheap: str = "claude-haiku-4-5-20251001"
+    llm_provider: str = "openai"
+    llm_model: str = "gpt-4o-mini"
+    llm_model_cheap: str = "gpt-4o-mini"
     llm_max_tokens: int = 1024
     llm_temperature: float = 0.1
 

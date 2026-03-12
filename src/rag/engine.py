@@ -9,8 +9,6 @@ import hashlib
 import json
 import time
 from typing import Optional
-
-from anthropic import AsyncAnthropic
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -61,12 +59,20 @@ class RAGEngine:
     def __init__(self, vector_store: VectorStore):
         settings = get_settings()
         self.vector_store = vector_store
-        self.client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+        self.provider = settings.llm_provider
         self.model = settings.llm_model
         self.max_tokens = settings.llm_max_tokens
         self.temperature = settings.llm_temperature
         self.enable_cache = settings.enable_llm_cache
         self.cache_ttl = settings.cache_ttl_seconds
+
+        # Initialize the appropriate LLM client based on provider
+        if self.provider == "anthropic":
+            from anthropic import AsyncAnthropic
+            self.anthropic_client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+        else:
+            from openai import AsyncOpenAI
+            self.openai_client = AsyncOpenAI(api_key=settings.openai_api_key)
 
     def _build_context_block(self, chunks: list[dict]) -> str:
         """
@@ -176,6 +182,42 @@ Remember to cite which source documents support your answer."""
         )
         await db.commit()
 
+    async def _call_llm(self, system_prompt: str, user_prompt: str) -> tuple[str, dict]:
+        """
+        Call the configured LLM provider and return (answer, token_usage).
+        Supports both Anthropic and OpenAI APIs.
+        """
+        if self.provider == "anthropic":
+            response = await self.anthropic_client.messages.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                temperature=self.temperature,
+                system=system_prompt,
+                messages=[{"role": "user", "content": user_prompt}],
+            )
+            answer = response.content[0].text
+            token_usage = {
+                "input_tokens": response.usage.input_tokens,
+                "output_tokens": response.usage.output_tokens,
+            }
+        else:
+            response = await self.openai_client.chat.completions.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                temperature=self.temperature,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            )
+            answer = response.choices[0].message.content
+            token_usage = {
+                "input_tokens": response.usage.prompt_tokens,
+                "output_tokens": response.usage.completion_tokens,
+            }
+
+        return answer, token_usage
+
     async def query(
         self,
         question: str,
@@ -228,19 +270,7 @@ Remember to cite which source documents support your answer."""
             }
 
         # ── Step 4: Call LLM ──
-        response = await self.client.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            temperature=self.temperature,
-            system=RAG_SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_prompt}],
-        )
-
-        answer = response.content[0].text
-        token_usage = {
-            "input_tokens": response.usage.input_tokens,
-            "output_tokens": response.usage.output_tokens,
-        }
+        answer, token_usage = await self._call_llm(RAG_SYSTEM_PROMPT, user_prompt)
 
         latency_ms = int((time.time() - start_time) * 1000)
 
