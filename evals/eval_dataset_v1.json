@@ -1,0 +1,72 @@
+[
+  {
+    "id": "q01",
+    "question": "What is a bin in Meteora DLMM?",
+    "expected_answer_contains": ["discrete price", "specific price point", "liquidity"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "concept"
+  },
+  {
+    "id": "q02",
+    "question": "How does impermanent loss work in DLMM compared to traditional AMMs?",
+    "expected_answer_contains": ["active bin", "concentrated", "fee compensation"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "concept"
+  },
+  {
+    "id": "q03",
+    "question": "What bin step should I use for a volatile trading pair on Meteora?",
+    "expected_answer_contains": ["100 bps", "1%", "volatile"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "practical"
+  },
+  {
+    "id": "q04",
+    "question": "What are the fee tiers available on Raydium CLMM?",
+    "expected_answer_contains": ["0.01%", "0.05%", "0.25%", "1%"],
+    "expected_source": "raydium_clmm.md",
+    "category": "factual"
+  },
+  {
+    "id": "q05",
+    "question": "How do I calculate Fee APR for a Meteora DLMM position?",
+    "expected_answer_contains": ["fees earned", "liquidity deposited", "365", "annualized"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "practical"
+  },
+  {
+    "id": "q06",
+    "question": "What happens to my Raydium CLMM position when price goes out of range?",
+    "expected_answer_contains": ["100%", "one token", "stop earning fees"],
+    "expected_source": "raydium_clmm.md",
+    "category": "concept"
+  },
+  {
+    "id": "q07",
+    "question": "What is the Spot strategy in Meteora DLMM?",
+    "expected_answer_contains": ["uniform", "current price", "sideways"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "concept"
+  },
+  {
+    "id": "q08",
+    "question": "How does capital efficiency change with range width in Raydium CLMM?",
+    "expected_answer_contains": ["narrower", "more capital efficient", "20x"],
+    "expected_source": "raydium_clmm.md",
+    "category": "concept"
+  },
+  {
+    "id": "q09",
+    "question": "What is the Meteora DLMM program ID on Solana?",
+    "expected_answer_contains": ["LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo"],
+    "expected_source": "meteora_dlmm.md",
+    "category": "factual"
+  },
+  {
+    "id": "q10",
+    "question": "When should I rebalance my CLMM position on Raydium?",
+    "expected_answer_contains": ["80%", "exits the range", "rebalance"],
+    "expected_source": "raydium_clmm.md",
+    "category": "practical"
+  }
+]

@@ -1,0 +1,49 @@
+"""
+SolAI Configuration
+Loads all settings from environment variables with sensible defaults.
+"""
+
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # ── Database ──
+    database_url: str = "postgresql+asyncpg://solai:change_me_in_production@db:5432/solai"
+    database_url_sync: str = "postgresql://solai:change_me_in_production@db:5432/solai"
+
+    # ── LLM ──
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    llm_model: str = "claude-sonnet-4-20250514"
+    llm_model_cheap: str = "claude-haiku-4-5-20251001"
+    llm_max_tokens: int = 1024
+    llm_temperature: float = 0.1
+
+    # ── Embeddings ──
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
+
+    # ── RAG ──
+    chunk_size: int = 512
+    chunk_overlap: int = 50
+    top_k_results: int = 5
+
+    # ── Cache ──
+    enable_llm_cache: bool = True
+    cache_ttl_seconds: int = 3600
+
+    # ── Application ──
+    app_host: str = "0.0.0.0"
+    app_port: int = 8000
+    log_level: str = "INFO"
+    environment: str = "development"
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()

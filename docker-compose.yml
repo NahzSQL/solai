@@ -1,0 +1,70 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL with pgvector ──
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: solai-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-solai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+      POSTGRES_DB: ${POSTGRES_DB:-solai}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/01_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-solai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Backend ──
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: solai-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+      - ./scripts:/app/scripts
+      - ./docs:/app/docs
+      - ./evals:/app/evals
+      - ./llm_cache:/app/llm_cache
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── Prometheus (monitoring) ──
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: solai-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    profiles:
+      - monitoring
+
+  # ── Grafana (dashboards) ──
+  grafana:
+    image: grafana/grafana:latest
+    container_name: solai-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    profiles:
+      - monitoring
+
+volumes:
+  pgdata:
