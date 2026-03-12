@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS document_chunks (
     id SERIAL PRIMARY KEY,
     content TEXT NOT NULL,
     embedding vector(1536),           -- matches text-embedding-3-small dimensions
+    search_text tsvector,             -- full-text search index (auto-populated by trigger)
     metadata JSONB DEFAULT '{}',       -- source file, section, protocol, etc.
     source_file VARCHAR(500),
     chunk_index INTEGER,
@@ -18,11 +19,30 @@ CREATE TABLE IF NOT EXISTS document_chunks (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
+-- Auto-populate search_text on insert/update
+CREATE OR REPLACE FUNCTION update_search_text()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.search_text = to_tsvector('english', NEW.content);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_search_text
+    BEFORE INSERT OR UPDATE OF content ON document_chunks
+    FOR EACH ROW
+    EXECUTE FUNCTION update_search_text();
+
 -- HNSW index for fast vector similarity search
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding
     ON document_chunks
     USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 64);
+
+-- GIN index for fast full-text search
+CREATE INDEX IF NOT EXISTS idx_chunks_search_text
+    ON document_chunks
+    USING gin (search_text);
 
 -- Index for metadata filtering
 CREATE INDEX IF NOT EXISTS idx_chunks_metadata

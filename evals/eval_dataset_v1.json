@@ -68,5 +68,40 @@
     "expected_answer_contains": ["80%", "exits the range", "rebalance"],
     "expected_source": "raydium_clmm.md",
     "category": "practical"
+  },
+  {
+    "id": "q11",
+    "question": "What are tick arrays in Orca Whirlpools and why are they needed?",
+    "expected_answer_contains": ["tick array", "Solana", "accounts", "efficient"],
+    "expected_source": "orca_whirlpools.md",
+    "category": "concept"
+  },
+  {
+    "id": "q12",
+    "question": "What fee tiers does Orca Whirlpools offer?",
+    "expected_answer_contains": ["0.01%", "0.16%", "1%", "2%"],
+    "expected_source": "orca_whirlpools.md",
+    "category": "factual"
+  },
+  {
+    "id": "q13",
+    "question": "What is the Orca Whirlpools program ID on Solana?",
+    "expected_answer_contains": ["whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc"],
+    "expected_source": "orca_whirlpools.md",
+    "category": "factual"
+  },
+  {
+    "id": "q14",
+    "question": "What is a Position Bundle in Orca Whirlpools?",
+    "expected_answer_contains": ["bundled", "multiple positions", "single NFT"],
+    "expected_source": "orca_whirlpools.md",
+    "category": "concept"
+  },
+  {
+    "id": "q15",
+    "question": "How should I manage impermanent loss risk across Meteora, Raydium, and Orca?",
+    "expected_answer_contains": ["range", "fees", "volatile"],
+    "expected_source": "",
+    "category": "practical"
   }
 ]

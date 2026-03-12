@@ -224,6 +224,7 @@ Remember to cite which source documents support your answer."""
         db: AsyncSession,
         protocol_filter: Optional[str] = None,
         top_k: Optional[int] = None,
+        search_mode: Optional[str] = None,
     ) -> dict:
         """
         Execute the full RAG pipeline.
@@ -233,6 +234,7 @@ Remember to cite which source documents support your answer."""
             db: Database session
             protocol_filter: Optional filter by protocol name
             top_k: Optional override for number of chunks to retrieve
+            search_mode: Optional search mode override ("vector", "keyword", "hybrid")
 
         Returns:
             dict with: answer, sources, retrieval_scores, token_usage, latency_ms
@@ -245,6 +247,7 @@ Remember to cite which source documents support your answer."""
             db=db,
             top_k=top_k,
             protocol_filter=protocol_filter,
+            search_mode=search_mode,
         )
 
         # ── Step 2: Build the prompt ──

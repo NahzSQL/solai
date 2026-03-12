@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     chunk_size: int = 512
     chunk_overlap: int = 50
     top_k_results: int = 5
+    search_mode: str = "hybrid"         # "vector", "keyword", or "hybrid"
+    hybrid_alpha: float = 0.7           # weight for vector score in hybrid (0.0 = keyword only, 1.0 = vector only)
 
     # ── Cache ──
     enable_llm_cache: bool = True
